@@ -1,9 +1,9 @@
-# CSRNet-2 — Crowd Counting & Density Heatmap Web App
+# CSRNet Crowd Counting — Density Heatmap Web App
 
 A standalone **Flask** web application and inference pipeline for real-time crowd counting and density-map visualization using **CSRNet** (PyTorch, with automatic Apple Silicon MPS / CPU acceleration).
 
 > **Related Project — [crowd-YOLO](https://github.com/Ahhsaaaaan/crowd-YOLO):**
-> This repository is the density-estimation counterpart to [Ahhsaaaaan/crowd-YOLO](https://github.com/Ahhsaaaaan/crowd-YOLO). While `crowd-YOLO` handles real-time bounding-box detection, zone capacities, and crowd-flow tracking, `CSRNet-2` demonstrates **CSRNet** density estimation for heavily congested crowds where individual bounding-box detection degrades due to occlusion.
+> This repository is the density-estimation counterpart to [Ahhsaaaaan/crowd-YOLO](https://github.com/Ahhsaaaaan/crowd-YOLO). While `crowd-YOLO` handles real-time bounding-box detection, zone capacities, and crowd-flow tracking, `csrnet-crowd-counting` demonstrates **CSRNet** density estimation for heavily congested crowds where individual bounding-box detection degrades due to occlusion.
 
 ---
 
@@ -21,7 +21,7 @@ A standalone **Flask** web application and inference pipeline for real-time crow
 ## Project Structure
 
 ```text
-CSRNet-2/
+csrnet-crowd-counting/
 ├── app.py                  # Flask server, background inference thread, MJPEG stream & job API
 ├── model.py                # CSRNet PyTorch architecture (Python 3 compatible)
 ├── predict.py              # Single-image inference + transparent heatmap export
@@ -42,8 +42,8 @@ CSRNet-2/
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/Ahhsaaaaan/CSRNet-2.git
-   cd CSRNet-2
+   git clone https://github.com/Ahhsaaaaan/csrnet-crowd-counting.git
+   cd csrnet-crowd-counting
    ```
 
 2. **Create a virtual environment and install dependencies**
@@ -54,9 +54,9 @@ CSRNet-2/
    ```
 
 3. **Download the pretrained weights (`weights.pth`)**
-   Model weights (`weights.pth`, ~62 MB — ShanghaiTech Part A) are excluded from Git history and attached to the [**GitHub Release (`v1.0.0`)**](https://github.com/Ahhsaaaaan/CSRNet-2/releases/tag/v1.0.0):
+   Model weights (`weights.pth`, ~62 MB — ShanghaiTech Part A) are excluded from Git history and attached to the [**GitHub Release (`v1.0.0`)**](https://github.com/Ahhsaaaaan/csrnet-crowd-counting/releases/tag/v1.0.0):
    ```bash
-   curl -L -o weights.pth https://github.com/Ahhsaaaaan/CSRNet-2/releases/download/v1.0.0/weights.pth
+   curl -L -o weights.pth https://github.com/Ahhsaaaaan/csrnet-crowd-counting/releases/download/v1.0.0/weights.pth
    ```
    *(Alternatively, you can download the original `PartAmodel_best.pth.tar` checkpoint linked from [leeyeehoo/CSRNet-pytorch](https://github.com/leeyeehoo/CSRNet-pytorch) and set `MODEL_PATH` accordingly.)*
 
