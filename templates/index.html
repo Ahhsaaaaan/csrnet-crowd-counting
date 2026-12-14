@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSRNet Crowd Counting - Live Processing</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: #0f1419;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            padding: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+            border: 1px solid #2a2a3e;
+        }
+
+        h1 {
+            color: #e0e0e0;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #a0a0a0;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .video-selector {
+            background: #1a1f2e;
+            border: 2px solid #4a5568;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .video-selector label {
+            display: block;
+            color: #e0e0e0;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #4a5568;
+            border-radius: 10px;
+            font-size: 1em;
+            background: #2d3748;
+            color: #e0e0e0;
+            cursor: pointer;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+            color: #e0e0e0;
+            border: 1px solid #4a5568;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin: 10px;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(74, 85, 104, 0.4);
+            background: linear-gradient(135deg, #5a6578 0%, #3d4758 100%);
+        }
+
+        .btn:disabled {
+            background: #2a2a3e;
+            color: #666;
+            cursor: not-allowed;
+        }
+
+        .btn-stop {
+            background: linear-gradient(135deg, #ff4444 0%, #cc0000 100%);
+        }
+
+        .btn-stop:hover {
+            box-shadow: 0 10px 20px rgba(255, 68, 68, 0.4);
+        }
+
+        .live-video-container {
+            background: #000;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .live-video {
+            width: 100%;
+            display: block;
+            min-height: 400px;
+        }
+
+        .live-badge {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: #ff4444;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: none;
+            z-index: 10;
+        }
+
+        .live-badge.active {
+            display: block;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .progress-section {
+            display: none;
+            margin: 20px 0;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 30px;
+            background: #1a1f2e;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 15px;
+            border: 1px solid #4a5568;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4a5568 0%, #2d3748 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e0e0e0;
+            font-weight: bold;
+        }
+
+        .status-text {
+            text-align: center;
+            color: #a0a0a0;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .count-display {
+            text-align: center;
+            font-size: 1.5em;
+            color: #81a1c1;
+            font-weight: bold;
+            margin: 15px 0;
+            display: none;
+        }
+
+        .count-display.active {
+            display: block;
+        }
+
+        .error-message, .success-message {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            display: none;
+        }
+
+        .error-message {
+            background: #3d1f1f;
+            color: #ff6b6b;
+            border: 1px solid #ff4444;
+        }
+
+        .success-message {
+            background: #1f3d2f;
+            color: #51cf66;
+            border: 1px solid #37b24d;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .info-box {
+            background: #1a1f2e;
+            border-left: 4px solid #4a5568;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .info-box h3 {
+            color: #81a1c1;
+            margin-bottom: 10px;
+        }
+        
+        .info-box p {
+            color: #a0a0a0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎥 CSRNet Crowd Counting</h1>
+        <p class="subtitle">Live AI-powered people counting and density estimation</p>
+
+        <div class="info-box">
+            <h3>📁 Available Videos in Root Folder</h3>
+            <p>Select a video from your project directory to process with real-time visualization</p>
+        </div>
+
+        <div class="video-selector">
+            <label for="videoSelect">Select Video to Process:</label>
+            <select id="videoSelect">
+                <option value="">-- Choose a video --</option>
+                {% for video in videos %}
+                <option value="{{ video }}">{{ video }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+        <div class="success-message" id="successMessage"></div>
+
+        <div class="button-group">
+            <button class="btn" id="processBtn" onclick="startProcessing()" disabled>Start Processing</button>
+            <button class="btn btn-stop" id="stopBtn" onclick="stopProcessing()" style="display: none;">⏹ Stop Processing</button>
+        </div>
+
+        <div class="progress-section" id="progressSection">
+            <div class="status-text" id="statusText">Initializing...</div>
+            <div class="count-display" id="countDisplay">Current Count: <span id="currentCount">0</span></div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar">0%</div>
+            </div>
+        </div>
+
+        <div class="live-video-container">
+            <div class="live-badge" id="liveBadge">● LIVE</div>
+            <img class="live-video" id="liveVideo" src="/video_feed" alt="Live Processing Feed">
+        </div>
+
+        <div class="button-group" id="downloadSection" style="display: none;">
+            <button class="btn" onclick="downloadVideo()">📥 Download Processed Video</button>
+            <button class="btn" onclick="resetPage()">🔄 Process Another Video</button>
+        </div>
+    </div>
+
+    <script>
+        let currentJobId = null;
+        let statusCheckInterval = null;
+        const videoSelect = document.getElementById('videoSelect');
+        const processBtn = document.getElementById('processBtn');
+        const liveVideo = document.getElementById('liveVideo');
+
+        // Force reload video feed on page load
+        window.addEventListener('load', function() {
+            liveVideo.src = '/video_feed?t=' + new Date().getTime();
+        });
+
+        videoSelect.addEventListener('change', function() {
+            processBtn.disabled = !this.value;
+            if (this.value) {
+                hideMessage('error');
+            }
+        });
+
+        function startProcessing() {
+            const videoName = videoSelect.value;
+            
+            if (!videoName) {
+                showMessage('error', 'Please select a video first!');
+                return;
+            }
+
+            processBtn.disabled = true;
+            processBtn.style.display = 'none';
+            document.getElementById('stopBtn').style.display = 'inline-block';
+            document.getElementById('progressSection').style.display = 'block';
+            document.getElementById('statusText').textContent = 'Starting processing...';
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('progressBar').textContent = '0%';
+            document.getElementById('liveBadge').classList.add('active');
+            document.getElementById('countDisplay').classList.add('active');
+
+            fetch('/process', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ video_name: videoName })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                currentJobId = data.job_id;
+                showMessage('success', 'Processing started! Watch the live feed below.');
+                checkStatus();
+            })
+            .catch(error => {
+                showMessage('error', 'Failed to start processing: ' + error.message);
+                processBtn.disabled = false;
+                processBtn.style.display = 'inline-block';
+                document.getElementById('stopBtn').style.display = 'none';
+                document.getElementById('progressSection').style.display = 'none';
+                document.getElementById('liveBadge').classList.remove('active');
+            });
+        }
+
+        function stopProcessing() {
+            if (!currentJobId) return;
+            
+            document.getElementById('stopBtn').disabled = true;
+            document.getElementById('statusText').textContent = 'Stopping processing...';
+            
+            fetch('/stop', {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                clearInterval(statusCheckInterval);
+                showMessage('success', 'Processing stopped successfully!');
+                setTimeout(() => {
+                    resetPage();
+                }, 1500);
+            })
+            .catch(error => {
+                showMessage('error', 'Failed to stop processing: ' + error.message);
+                document.getElementById('stopBtn').disabled = false;
+            });
+        }
+
+        function checkStatus() {
+            statusCheckInterval = setInterval(() => {
+                fetch(`/status/${currentJobId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        const statusText = document.getElementById('statusText');
+                        const progressBar = document.getElementById('progressBar');
+                        const currentCount = document.getElementById('currentCount');
+
+                        if (data.status === 'processing') {
+                            statusText.textContent = `Processing... ${data.progress}%`;
+                            progressBar.style.width = data.progress + '%';
+                            progressBar.textContent = data.progress + '%';
+                            currentCount.textContent = data.current_count || 0;
+                        } else if (data.status === 'completed') {
+                            clearInterval(statusCheckInterval);
+                            statusText.textContent = 'Processing Complete! 🎉';
+                            progressBar.style.width = '100%';
+                            progressBar.textContent = '100%';
+                            document.getElementById('liveBadge').classList.remove('active');
+                            document.getElementById('stopBtn').style.display = 'none';
+                            document.getElementById('downloadSection').style.display = 'flex';
+                            showMessage('success', 'Video processed successfully! You can download it now.');
+                        } else if (data.status === 'error' || data.status === 'stopped') {
+                            clearInterval(statusCheckInterval);
+                            const msg = data.status === 'stopped' ? 'Processing stopped' : 'Processing failed: ' + data.message;
+                            showMessage('error', msg);
+                            document.getElementById('progressSection').style.display = 'none';
+                            document.getElementById('liveBadge').classList.remove('active');
+                            document.getElementById('stopBtn').style.display = 'none';
+                            processBtn.disabled = false;
+                            processBtn.style.display = 'inline-block';
+                        } else if (data.status === 'queued') {
+                            statusText.textContent = 'Video in queue...';
+                        }
+                    })
+                    .catch(error => {
+                        clearInterval(statusCheckInterval);
+                        showMessage('error', 'Status check failed: ' + error.message);
+                    });
+            }, 500);
+        }
+
+        function downloadVideo() {
+            if (currentJobId) {
+                fetch(`/status/${currentJobId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.output_file) {
+                            window.location.href = `/download/${data.output_file}`;
+                        }
+                    });
+            }
+        }
+
+        function resetPage() {
+            currentJobId = null;
+            videoSelect.value = '';
+            processBtn.disabled = true;
+            processBtn.style.display = 'inline-block';
+            document.getElementById('stopBtn').style.display = 'none';
+            document.getElementById('stopBtn').disabled = false;
+            document.getElementById('progressSection').style.display = 'none';
+            document.getElementById('downloadSection').style.display = 'none';
+            document.getElementById('liveBadge').classList.remove('active');
+            document.getElementById('countDisplay').classList.remove('active');
+            hideMessage('error');
+            hideMessage('success');
+            
+            // Reload video feed to clear old frame
+            liveVideo.src = '/video_feed?t=' + new Date().getTime();
+        }
+
+        function showMessage(type, message) {
+            const element = document.getElementById(type + 'Message');
+            element.textContent = message;
+            element.style.display = 'block';
+        }
+
+        function hideMessage(type) {
+            const element = document.getElementById(type + 'Message');
+            element.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
